@@ -8,12 +8,12 @@
  *      APK release download, and GitHub feedback issues are auto-detected).
  * ============================================================================ */
 const BETA_CONFIG = {
-  playTestingUrl: "", // e.g. "https://play.google.com/apps/testing/com.garageempire.app"
-  testerGroupUrl: "", // e.g. "https://groups.google.com/g/garage-empire-testers"
-  repoUrl: "",        // Leave blank on GitHub Pages to auto-detect https://github.com/<owner>/<repo>
-  apkReleaseUrl: "",  // Leave blank to auto-link <repoUrl>/releases/tag/latest-apk
-  feedbackUrl: "",    // Leave blank to auto-link <repoUrl>/issues/new
-  contactEmail: ""    // Optional fallback contact email for tester requests
+  playTestingUrl: "https://play.google.com/apps/testing/com.garageempire.app",
+  testerGroupUrl: "https://groups.google.com/g/garage-empire-testers",
+  repoUrl: "",        // Optional public GitHub repo URL
+  apkReleaseUrl: "",  // Optional direct APK download URL
+  feedbackUrl: "",    // Optional external feedback form / issues URL
+  contactEmail: ""    // Optional public contact email
 };
 
 const TRANSLATIONS = {
@@ -81,23 +81,23 @@ const TRANSLATIONS = {
     betaTitle: "Join the Garage Empire Android Closed Beta",
     betaDesc:
       "We are running a closed test ahead of the full Google Play release. Follow the three steps below to get access, play on your Android phone or tablet, and help shape balance and polish.",
-    step1Title: "Join the Tester List",
+    step1Title: "Join the Tester Group",
     step1Body:
-      "Google Play Closed Testing requires your Google account email to be on the tester list (or in the tester group). Tap below to open the invite or copy a ready-to-send tester request.",
+      "Tap below and click Join group with the same Google account you use in the Google Play Store. No special developer account needed.",
     step1GroupBtn: "JOIN TESTER GROUP",
     step1EmailBtn: "EMAIL BETA REQUEST",
     step1SendTo: "Send to:",
     step1EmailSubject: "Garage Empire Closed Beta Access",
     step1CopyBtn: "COPY BETA REQUEST",
-    step2Title: "Install on Android",
+    step2Title: "Install from Google Play",
     step2Body:
-      "Once your Google account is on the tester list, open the Google Play opt-in link on your Android device (Android 7.0+) and install directly from the Play Store.",
+      "Right after joining the group, tap below on your Android phone (Android 7.0+), click Become a tester, and install Garage Empire directly from Google Play.",
     step2InviteNote: "Google Play download link arrives as soon as you join Step 1.",
     step2PlayBtn: "OPEN GOOGLE PLAY BETA",
     step2ApkBtn: "DOWNLOAD BETA APK",
     step3Title: "Play & Share Feedback",
     step3Body:
-      "Play a run (or test all 4 stages) and let us know what felt great or rough. Every note on economy pacing, Heat difficulty, small-screen ergonomics, or EN/PL wording directly improves v1.0.",
+      "Play a run and drop private tester feedback directly on the Garage Empire page in Google Play. Every note on balance, layouts, or EN/PL wording goes straight into v1.0.",
     check1: "Early-game cash, Reputation & Heat balance",
     check2: "Phone, foldable & tablet layout comfort",
     check3: "English & Polish translation polish",
@@ -193,23 +193,23 @@ const TRANSLATIONS = {
     betaTitle: "Dołącz do zamkniętej bety Garage Empire na Androida",
     betaDesc:
       "Prowadzimy zamknięte testy przed pełną premierą w Google Play. Wykonaj trzy poniższe kroki, aby uzyskać dostęp, zagrać na telefonie lub tablecie z Androidem i pomóc dopracować grę.",
-    step1Title: "Zapisz się na listę testerów",
+    step1Title: "Dołącz do grupy testerów",
     step1Body:
-      "Zamknięte testy w Google Play wymagają dodania Twojego adresu e-mail Google (lub dołączenia do grupy testerów). Kliknij poniżej, aby przejść do grupy lub skopiować gotową wiadomość.",
+      "Kliknij poniżej i wybierz Dołącz do grupy na tym samym koncie Google, którego używasz w Sklepie Play. Nie potrzeba żadnego konta deweloperskiego.",
     step1GroupBtn: "DOŁĄCZ DO GRUPY TESTERÓW",
     step1EmailBtn: "WYŚLIJ E-MAIL O DOSTĘP",
     step1SendTo: "Wyślij na:",
     step1EmailSubject: "Dostęp do zamkniętej bety Garage Empire",
     step1CopyBtn: "SKOPIUJ PROŚBĘ O DOSTĘP",
-    step2Title: "Zainstaluj na Androidzie",
+    step2Title: "Zainstaluj z Google Play",
     step2Body:
-      "Gdy Twoje konto Google znajdzie się na liście testerów, otwórz link zaproszenia Google Play na telefonie z Androidem 7.0+ i zainstaluj grę prosto ze Sklepu Play.",
+      "Zaraz po dołączeniu do grupy kliknij poniżej na telefonie z Androidem 7.0+, wybierz Zostań testerem i zainstaluj Garage Empire prosto ze Sklepu Play.",
     step2InviteNote: "Link do pobrania w Google Play otrzymasz zaraz po Kroku 1.",
     step2PlayBtn: "OTWÓRZ BETĘ W GOOGLE PLAY",
     step2ApkBtn: "POBIERZ PLIK APK",
     step3Title: "Zagraj i podziel się opinią",
     step3Body:
-      "Rozegraj partię (albo przetestuj wszystkie 4 etapy) i daj znać, co działa świetnie, a co wymaga poprawy. Każda uwaga o balansie, Przypale, interfejsie i tłumaczeniu PL trafia prosto do v1.0.",
+      "Rozegraj partię i zostaw prywatną opinię testera bezpośrednio na stronie Garage Empire w Google Play. Każda uwaga o balansie, interfejsie i polskim tłumaczeniu trafia do v1.0.",
     check1: "Balans gotówki, Reputacji i Przypału na starcie",
     check2: "Wygoda na małych telefonach, składakach i tabletach",
     check3: "Szlify polskiego i angielskiego tłumaczenia",
@@ -629,7 +629,7 @@ function wireBetaLinks() {
     return false;
   };
 
-  wireVisibleIfSet("btn-join-group", urls.testerGroupUrl);
+  const hasGroup = wireVisibleIfSet("btn-join-group", urls.testerGroupUrl);
   const hasPlay = wireVisibleIfSet("btn-play-optin", urls.playTestingUrl);
   const hasApk = wireVisibleIfSet("btn-apk-release", urls.apkReleaseUrl);
   wireVisibleIfSet("btn-feedback", urls.feedbackUrl);
@@ -642,12 +642,16 @@ function wireBetaLinks() {
 
   const copyBtn = document.getElementById("btn-copy-invite");
   if (copyBtn) {
-    copyBtn.addEventListener("click", () => {
-      const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-      copyText(dict.inviteTemplate)
-        .then(() => showToast(dict.toastCopied))
-        .catch(() => showToast(dict.inviteTemplate));
-    });
+    if (hasGroup) {
+      copyBtn.hidden = true;
+    } else {
+      copyBtn.addEventListener("click", () => {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        copyText(dict.inviteTemplate)
+          .then(() => showToast(dict.toastCopied))
+          .catch(() => showToast(dict.inviteTemplate));
+      });
+    }
   }
 }
 
