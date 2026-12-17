@@ -13,7 +13,7 @@ const BETA_CONFIG = {
   repoUrl: "",        // Optional public GitHub repo URL
   apkReleaseUrl: "",  // Optional direct APK download URL
   feedbackUrl: "",    // Optional external feedback form / issues URL
-  contactEmail: ""    // Optional public contact email
+  contactEmail: "garageempiregame@gmail.com"
 };
 
 const TRANSLATIONS = {
@@ -620,8 +620,10 @@ function wireBetaLinks() {
   const wireVisibleIfSet = (id, href) => {
     const el = document.getElementById(id);
     if (!el) return false;
-    if (href) {
-      el.href = href;
+    const htmlHref = (el.getAttribute("href") || "").trim();
+    const resolved = href || (htmlHref.startsWith("https://") ? htmlHref : "");
+    if (resolved) {
+      el.href = resolved;
       el.hidden = false;
       return true;
     }
