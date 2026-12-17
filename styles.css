@@ -855,6 +855,24 @@ a {
   color: var(--muted);
 }
 
+.beta-step-card .beta-email-line {
+  margin: -6px 0 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--cyan);
+  word-break: break-all;
+}
+
+.beta-step-card .beta-status-note {
+  margin: auto 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: rgba(19, 29, 54, 0.7);
+  font-size: 0.86rem;
+  color: var(--gold-bright);
+}
+
 .feedback-checklist {
   margin: 0 0 18px;
   padding: 0;

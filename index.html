@@ -363,6 +363,7 @@
                 list (or in the tester group). Tap below to open the invite or copy a ready-to-send
                 tester request.
               </p>
+              <p id="beta-contact-email-line" class="beta-email-line" hidden></p>
               <div class="step-actions">
                 <a
                   id="btn-join-group"
@@ -374,6 +375,15 @@
                   data-i18n="step1GroupBtn"
                 >
                   JOIN TESTER GROUP
+                </a>
+                <a
+                  id="btn-email-invite"
+                  class="arcade-btn arcade-btn--gold"
+                  href="#beta"
+                  hidden
+                  data-i18n="step1EmailBtn"
+                >
+                  EMAIL BETA REQUEST
                 </a>
                 <button
                   type="button"
@@ -390,9 +400,11 @@
               <span class="step-num">02</span>
               <h3 data-i18n="step2Title">Install on Android</h3>
               <p data-i18n="step2Body">
-                Once approved, accept the Google Play test invite on your Android device (Android 7.0+).
-                Prefer trying the latest build immediately? You can also grab the debug APK directly
-                from GitHub Releases.
+                Once your Google account is on the tester list, open the Google Play opt-in link on
+                your Android device (Android 7.0+) and install directly from the Play Store.
+              </p>
+              <p id="step2-play-note" class="beta-status-note" data-i18n="step2InviteNote">
+                Google Play download link arrives as soon as you join Step 1.
               </p>
               <div class="step-actions">
                 <a
@@ -412,9 +424,10 @@
                   href="#beta"
                   target="_blank"
                   rel="noopener noreferrer"
+                  hidden
                   data-i18n="step2ApkBtn"
                 >
-                  GITHUB RELEASES APK
+                  DOWNLOAD BETA APK
                 </a>
               </div>
             </article>
@@ -439,6 +452,7 @@
                   href="#beta"
                   target="_blank"
                   rel="noopener noreferrer"
+                  hidden
                   data-i18n="step3FeedbackBtn"
                 >
                   SEND BETA FEEDBACK

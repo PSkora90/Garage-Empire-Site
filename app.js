@@ -85,12 +85,16 @@ const TRANSLATIONS = {
     step1Body:
       "Google Play Closed Testing requires your Google account email to be on the tester list (or in the tester group). Tap below to open the invite or copy a ready-to-send tester request.",
     step1GroupBtn: "JOIN TESTER GROUP",
+    step1EmailBtn: "EMAIL BETA REQUEST",
+    step1SendTo: "Send to:",
+    step1EmailSubject: "Garage Empire Closed Beta Access",
     step1CopyBtn: "COPY BETA REQUEST",
     step2Title: "Install on Android",
     step2Body:
-      "Once approved, accept the Google Play test invite on your Android device (Android 7.0+). Prefer trying the latest build immediately? You can also grab the debug APK directly from GitHub Releases.",
+      "Once your Google account is on the tester list, open the Google Play opt-in link on your Android device (Android 7.0+) and install directly from the Play Store.",
+    step2InviteNote: "Google Play download link arrives as soon as you join Step 1.",
     step2PlayBtn: "OPEN GOOGLE PLAY BETA",
-    step2ApkBtn: "GITHUB RELEASES APK",
+    step2ApkBtn: "DOWNLOAD BETA APK",
     step3Title: "Play & Share Feedback",
     step3Body:
       "Play a run (or test all 4 stages) and let us know what felt great or rough. Every note on economy pacing, Heat difficulty, small-screen ergonomics, or EN/PL wording directly improves v1.0.",
@@ -193,12 +197,16 @@ const TRANSLATIONS = {
     step1Body:
       "Zamknięte testy w Google Play wymagają dodania Twojego adresu e-mail Google (lub dołączenia do grupy testerów). Kliknij poniżej, aby przejść do grupy lub skopiować gotową wiadomość.",
     step1GroupBtn: "DOŁĄCZ DO GRUPY TESTERÓW",
+    step1EmailBtn: "WYŚLIJ E-MAIL O DOSTĘP",
+    step1SendTo: "Wyślij na:",
+    step1EmailSubject: "Dostęp do zamkniętej bety Garage Empire",
     step1CopyBtn: "SKOPIUJ PROŚBĘ O DOSTĘP",
     step2Title: "Zainstaluj na Androidzie",
     step2Body:
-      "Po dodaniu zaakceptuj zaproszenie Google Play na telefonie z Androidem 7.0+. Chcesz sprawdzić najnowszą wersję od razu? Możesz też pobrać plik APK prosto z GitHub Releases.",
+      "Gdy Twoje konto Google znajdzie się na liście testerów, otwórz link zaproszenia Google Play na telefonie z Androidem 7.0+ i zainstaluj grę prosto ze Sklepu Play.",
+    step2InviteNote: "Link do pobrania w Google Play otrzymasz zaraz po Kroku 1.",
     step2PlayBtn: "OTWÓRZ BETĘ W GOOGLE PLAY",
-    step2ApkBtn: "POBIERZ APK (GITHUB RELEASES)",
+    step2ApkBtn: "POBIERZ PLIK APK",
     step3Title: "Zagraj i podziel się opinią",
     step3Body:
       "Rozegraj partię (albo przetestuj wszystkie 4 etapy) i daj znać, co działa świetnie, a co wymaga poprawy. Każda uwaga o balansie, Przypale, interfejsie i tłumaczeniu PL trafia prosto do v1.0.",
@@ -416,34 +424,26 @@ let activeStage = 1;
 let toastTimer = null;
 
 function resolveRepoUrls() {
-  let repoUrl = (BETA_CONFIG.repoUrl || "").replace(/\/+$/, "");
-  if (!repoUrl && window.location.hostname.endsWith(".github.io")) {
-    const owner = window.location.hostname.replace(/\.github\.io$/, "");
-    const firstSeg = window.location.pathname.split("/").filter(Boolean)[0];
-    if (owner && firstSeg) {
-      repoUrl = `https://github.com/${owner}/${firstSeg}`;
-    } else if (owner) {
-      repoUrl = `https://github.com/${owner}`;
-    }
-  }
+  const repoUrl = (BETA_CONFIG.repoUrl || "").replace(/\/+$/, "");
+  const email = (BETA_CONFIG.contactEmail || "").trim();
 
   const apkReleaseUrl =
-    BETA_CONFIG.apkReleaseUrl ||
+    (BETA_CONFIG.apkReleaseUrl || "").trim() ||
     (repoUrl ? `${repoUrl}/releases/tag/latest-apk` : "");
   const feedbackUrl =
-    BETA_CONFIG.feedbackUrl ||
+    (BETA_CONFIG.feedbackUrl || "").trim() ||
     (repoUrl
       ? `${repoUrl}/issues/new?title=${encodeURIComponent("[Beta Feedback] Garage Empire")}`
-      : BETA_CONFIG.contactEmail
-        ? `mailto:${BETA_CONFIG.contactEmail}?subject=${encodeURIComponent("Garage Empire Beta Feedback")}`
+      : email
+        ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Garage Empire Beta Feedback")}`
         : "");
 
   return {
     repoUrl,
     apkReleaseUrl,
     feedbackUrl,
-    playTestingUrl: BETA_CONFIG.playTestingUrl || "",
-    testerGroupUrl: BETA_CONFIG.testerGroupUrl || ""
+    playTestingUrl: (BETA_CONFIG.playTestingUrl || "").trim(),
+    testerGroupUrl: (BETA_CONFIG.testerGroupUrl || "").trim()
   };
 }
 
@@ -515,6 +515,24 @@ function applyTranslations() {
   });
 
   renderStage(activeStage, false);
+  updateEmailLinks();
+}
+
+function updateEmailLinks() {
+  const email = (BETA_CONFIG.contactEmail || "").trim();
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  const emailBtn = document.getElementById("btn-email-invite");
+  const emailLine = document.getElementById("beta-contact-email-line");
+  if (!email) return;
+
+  if (emailBtn) {
+    emailBtn.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(dict.step1EmailSubject)}&body=${encodeURIComponent(dict.inviteTemplate)}`;
+    emailBtn.hidden = false;
+  }
+  if (emailLine) {
+    emailLine.textContent = `${dict.step1SendTo} ${email}`;
+    emailLine.hidden = false;
+  }
 }
 
 function renderStage(stageNum, animate) {
@@ -599,36 +617,28 @@ function renderStage(stageNum, animate) {
 function wireBetaLinks() {
   const urls = resolveRepoUrls();
 
-  const groupBtn = document.getElementById("btn-join-group");
-  if (groupBtn && urls.testerGroupUrl) {
-    groupBtn.href = urls.testerGroupUrl;
-    groupBtn.hidden = false;
-  }
-
-  const playBtn = document.getElementById("btn-play-optin");
-  if (playBtn && urls.playTestingUrl) {
-    playBtn.href = urls.playTestingUrl;
-    playBtn.hidden = false;
-  }
-
-  const wireOptionalLink = (id, href) => {
+  const wireVisibleIfSet = (id, href) => {
     const el = document.getElementById(id);
-    if (!el) return;
+    if (!el) return false;
     if (href) {
       el.href = href;
-    } else {
-      el.removeAttribute("target");
-      el.addEventListener("click", (e) => {
-        e.preventDefault();
-        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-        showToast(dict.toastRepoHint);
-      });
+      el.hidden = false;
+      return true;
     }
+    el.hidden = true;
+    return false;
   };
 
-  wireOptionalLink("btn-apk-release", urls.apkReleaseUrl);
-  wireOptionalLink("btn-feedback", urls.feedbackUrl);
-  wireOptionalLink("footer-repo-link", urls.repoUrl);
+  wireVisibleIfSet("btn-join-group", urls.testerGroupUrl);
+  const hasPlay = wireVisibleIfSet("btn-play-optin", urls.playTestingUrl);
+  const hasApk = wireVisibleIfSet("btn-apk-release", urls.apkReleaseUrl);
+  wireVisibleIfSet("btn-feedback", urls.feedbackUrl);
+  wireVisibleIfSet("footer-repo-link", urls.repoUrl);
+
+  const step2Note = document.getElementById("step2-play-note");
+  if (step2Note) {
+    step2Note.hidden = hasPlay || hasApk;
+  }
 
   const copyBtn = document.getElementById("btn-copy-invite");
   if (copyBtn) {
